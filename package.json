@@ -1,0 +1,15 @@
+{
+    "name": "infs3201_winter2026",
+    "type": "commonjs",
+    "version": "1.0.0",
+    "description": "Employee Scheduling System",
+    "main": "app.js",
+    "scripts": {
+        "start": "node app.js"
+    },
+    "author": "",
+    "license": "ISC",
+    "dependencies": {
+        "prompt-sync": "^4.2.0"
+    }
+}

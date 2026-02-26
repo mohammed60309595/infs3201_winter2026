@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employee Scheduling</title>
+</head>
+<body>
+    <h1>List of Employees</h1>
+    <ul>
+        {{#each employees}}
+        <li><a href="/employee/{{this.employeeId}}">{{this.name}}</a></li>
+        {{/each}}
+    </ul>
+</body>
+</html>

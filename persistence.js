@@ -1,107 +1,78 @@
 /**
- * Persistence Layer - handles all file reading and writing
+ * Persistence Layer - handles all MongoDB operations
  */
 
-const fs = require('fs/promises')
+const { MongoClient } = require('mongodb')
+
+// CHANGE THIS TO YOUR CONNECTION STRING
+const uri = 'mongodb+srv://60309595_db_user:j9FqN3esrhnX0EeY@assignment.byinlud.mongodb.net/'
+const dbName = 'infs3201_winter2026'
+
+let client = null
+let db = null
 
 /**
- * reads employees from json file
+ * connects to mongodb database
+ * 
+ * @returns {Object} database connection
+ */
+async function connect() {
+    if (db) {
+        return db
+    }
+    client = new MongoClient(uri)
+    await client.connect()
+    db = client.db(dbName)
+    return db
+}
+
+/**
+ * gets all employees from database
  * 
  * @returns {Array} list of all employees
  */
 async function getAllEmployees() {
-    let raw = await fs.readFile('employees.json', 'utf8')
-    let data = JSON.parse(raw)
-    return data
+    let database = await connect()
+    let employees = await database.collection('employees').find({}).toArray()
+    return employees
 }
 
 /**
  * finds one employee by their id
  * 
  * @param {string} empId the employee id to find
- * @returns {Object|undefined} the employee or undefined if not found
+ * @returns {Object|null} the employee or null if not found
  */
 async function findEmployee(empId) {
-    let raw = await fs.readFile('employees.json', 'utf8')
-    let employees = JSON.parse(raw)
-    
-    for (let emp of employees) {
-        if (emp.employeeId === empId) {
-            return emp
-        }
-    }
-    return undefined
+    let database = await connect()
+    let employee = await database.collection('employees').findOne({ employeeId: empId })
+    return employee
 }
 
 /**
- * saves a new employee to the file
+ * updates an existing employee in database
  * 
- * @param {Object} employee the employee object to save
+ * @param {string} empId the employee id to update
+ * @param {string} name new name
+ * @param {string} phone new phone
  */
-async function saveEmployee(employee) {
-    let raw = await fs.readFile('employees.json', 'utf8')
-    let employees = JSON.parse(raw)
-    employees.push(employee)
-    await fs.writeFile('employees.json', JSON.stringify(employees, null, 4))
+async function updateEmployee(empId, name, phone) {
+    let database = await connect()
+    await database.collection('employees').updateOne(
+        { employeeId: empId },
+        { $set: { name: name, phone: phone } }
+    )
 }
 
 /**
- * gets all shifts from file
+ * gets all shifts from database
  * 
  * @returns {Array} list of all shifts
  */
 async function getAllShifts() {
-    let raw = await fs.readFile('shifts.json', 'utf8')
-    let data = JSON.parse(raw)
-    return data
-}
-
-/**
- * finds one shift by its id
- * 
- * @param {string} shiftId the shift id to find
- * @returns {Object|undefined} the shift or undefined
- */
-async function findShift(shiftId) {
-    let raw = await fs.readFile('shifts.json', 'utf8')
-    let shifts = JSON.parse(raw)
-    
-    for (let s of shifts) {
-        if (s.shiftId === shiftId) {
-            return s
-        }
-    }
-    return undefined
-}
-
-/**
- * gets all assignments from file
- * 
- * @returns {Array} list of all assignments
- */
-async function getAllAssignments() {
-    let raw = await fs.readFile('assignments.json', 'utf8')
-    let data = JSON.parse(raw)
-    return data
-}
-
-/**
- * finds an assignment by employee and shift id
- * 
- * @param {string} empId employee id
- * @param {string} shiftId shift id
- * @returns {Object|undefined} the assignment or undefined
- */
-async function findAssignment(empId, shiftId) {
-    let raw = await fs.readFile('assignments.json', 'utf8')
-    let assignments = JSON.parse(raw)
-    
-    for (let a of assignments) {
-        if (a.employeeId === empId && a.shiftId === shiftId) {
-            return a
-        }
-    }
-    return undefined
+    let database = await connect()
+    let shifts = await database.collection('shifts').find({}).toArray()
+    return shifts
 }
 
 /**
@@ -111,50 +82,16 @@ async function findAssignment(empId, shiftId) {
  * @returns {Array} list of assignments for that employee
  */
 async function getAssignmentsByEmployee(empId) {
-    let raw = await fs.readFile('assignments.json', 'utf8')
-    let assignments = JSON.parse(raw)
-    
-    let result = []
-    for (let a of assignments) {
-        if (a.employeeId === empId) {
-            result.push(a)
-        }
-    }
-    return result
-}
-
-/**
- * saves a new assignment to file
- * 
- * @param {Object} assignment the assignment to save
- */
-async function saveAssignment(assignment) {
-    let raw = await fs.readFile('assignments.json', 'utf8')
-    let assignments = JSON.parse(raw)
-    assignments.push(assignment)
-    await fs.writeFile('assignments.json', JSON.stringify(assignments, null, 4))
-}
-
-/**
- * gets the config settings from config.json
- * 
- * @returns {Object} the config object
- */
-async function getConfig() {
-    let raw = await fs.readFile('config.json', 'utf8')
-    let config = JSON.parse(raw)
-    return config
+    let database = await connect()
+    let assignments = await database.collection('assignments').find({ employeeId: empId }).toArray()
+    return assignments
 }
 
 module.exports = {
+    connect,
     getAllEmployees,
     findEmployee,
-    saveEmployee,
+    updateEmployee,
     getAllShifts,
-    findShift,
-    getAllAssignments,
-    findAssignment,
-    getAssignmentsByEmployee,
-    saveAssignment,
-    getConfig
+    getAssignmentsByEmployee
 }

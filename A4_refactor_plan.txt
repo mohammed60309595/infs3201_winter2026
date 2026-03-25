@@ -1,0 +1,64 @@
+Assignment 4 Refactor Planning Document
+========================================
+
+1. COLLECTIONS THAT WILL CHANGE
+-------------------------------
+- employees: Remove employeeId field, use MongoDB _id as primary key
+- shifts: Remove shiftId field, use MongoDB _id as primary key, add employees array with embedded ObjectIds
+- assignments: Will be REMOVED completely (data embedded into shifts)
+- NEW: users collection for authentication (username, hashed password)
+- NEW: sessions collection for session management
+- NEW: security_log collection for access logging
+
+2. PERSISTENCE FUNCTIONS TO MODIFY OR REMOVE
+--------------------------------------------
+REMOVE:
+- getAssignmentsByEmployee() - no longer needed, data embedded in shifts
+
+MODIFY:
+- findEmployee(empId) - change parameter from employeeId string to ObjectId
+- updateEmployee() - change to use ObjectId instead of employeeId
+
+ADD:
+- getShiftsByEmployee(empId) - query shifts where employees array contains ObjectId
+- findUserByUsername() - for login authentication
+- createSession() - create new session document
+- findSession() - find session by sessionId
+- updateSessionExpiry() - extend session time
+- deleteSession() - remove session on logout
+- logAccess() - write to security_log collection
+
+3. BUSINESS LOGIC FUNCTION CHANGES
+----------------------------------
+MODIFY:
+- getEmployee() - accept ObjectId string instead of E001 format
+- updateEmployee() - use ObjectId
+- getEmployeeSchedule() - query shifts collection directly for embedded employee ObjectIds
+
+ADD:
+- hashPassword() - SHA256 hash for password
+- validateLogin() - check username and hashed password
+- generateSessionId() - create random session identifier
+- createSession() - create session with 5 minute expiry
+- validateSession() - check session valid and extend expiry
+- destroySession() - delete session on logout
+- logAccess() - record access to security log
+
+4. HOW EMBEDDED ARRAYS AFFECT UPDATE OPERATIONS
+-----------------------------------------------
+- Finding shifts for an employee: Use MongoDB query { employees: ObjectId }
+- This eliminates the need for the assignments collection
+- No more join operations between collections
+- Adding employee to shift would use $push operator on employees array
+- Removing employee from shift would use $pull operator
+- The embedded approach is more efficient for read operations
+
+5. RISKS AND COMPLICATIONS
+--------------------------
+- All URLs will change from /employee/E001 to /employee/507f1f77bcf86cd799439011
+- Must convert string IDs to ObjectId objects using new ObjectId(string)
+- Existing bookmarks and links will break after migration
+- Session timing must be carefully tested (5 minute expiry + extension)
+- Password hashing must be consistent between user creation and login
+- Must backup database before running transformation script
+- Order of transformation steps is important - cannot remove employeeId before embedding

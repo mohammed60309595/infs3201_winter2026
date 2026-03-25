@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employee Scheduling</title>
+</head>
+<body>
+    <p>Logged in as: {{username}} | <a href="/logout">Logout</a></p>
+    <hr>
+    
+    <h1>List of Employees</h1>
+    <ul>
+        {{#each employees}}
+        <li><a href="/employee/{{this._id}}">{{this.name}}</a></li>
+        {{/each}}
+    </ul>
+</body>
+</html>

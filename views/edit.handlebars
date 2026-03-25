@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Employee</title>
+</head>
+<body>
+    <p>Logged in as: {{username}} | <a href="/">Home</a> | <a href="/logout">Logout</a></p>
+    <hr>
+    
+    <h1>Edit</h1>
+    
+    <form method="POST" action="/edit/{{employee._id}}">
+        <p>
+            Name: <input type="text" name="name" value="{{employee.name}}">
+        </p>
+        <p>
+            Phone: <input type="text" name="phone" value="{{employee.phone}}">
+        </p>
+        <p>
+            <button type="submit">Save</button>
+        </p>
+    </form>
+</body>
+</html>

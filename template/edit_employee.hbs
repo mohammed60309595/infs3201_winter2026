@@ -1,0 +1,10 @@
+<p><a href="/">Back to List</a> | <a href="/logout">Logout</a></p>
+
+<h1>Edit Employee</h1>
+
+<form method="POST" action="/update-employee">
+    <input name="id" value="{{employeeDetails._id}}" type="hidden">
+    Name: <input name="name" value="{{employeeDetails.name}}" type="text" required><br><br>
+    Phone: <input name="phone" value="{{employeeDetails.phone}}" type="text" required><br><br>
+    <input type="submit" value="Save">
+</form>

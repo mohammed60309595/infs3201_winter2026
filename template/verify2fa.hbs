@@ -1,0 +1,11 @@
+<p style="color: red;">{{message}}</p>
+<h1>Two-Factor Authentication</h1>
+<p>A 6-digit code has been sent to your email.</p>
+<p>Please enter the code below (expires in 3 minutes):</p>
+
+<form method="POST">
+    Code: <input name="code" type="text" maxlength="6" required><br><br>
+    <input type="submit" value="Verify">
+</form>
+
+<p><a href="/login">Back to Login</a></p>

@@ -1,0 +1,19 @@
+{
+    "name": "infs3201_winter2026",
+    "version": "1.0.0",
+    "description": "Employee Scheduling System - Assignment 5",
+    "license": "ISC",
+    "author": "",
+    "type": "commonjs",
+    "main": "webapp.js",
+    "scripts": {
+        "start": "node webapp.js"
+    },
+    "dependencies": {
+        "cookie-parser": "^1.4.7",
+        "express": "^5.2.1",
+        "express-handlebars": "^8.0.3",
+        "mongodb": "^7.1.0",
+        "multer": "^1.4.5-lts.1"
+    }
+}
